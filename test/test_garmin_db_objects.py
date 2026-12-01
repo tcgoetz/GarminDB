@@ -4,14 +4,17 @@ __author__ = "Tom Goetz"
 __copyright__ = "Copyright Tom Goetz"
 __license__ = "GPL"
 
+import datetime
+import tempfile
 import unittest
 import logging
 # from sqlalchemy.exc import LookupError
 
 import fitfile
+import idbutils
 
 from garmindb import GarminConnectConfigManager
-from garmindb.garmindb import GarminDb, File, Attributes
+from garmindb.garmindb import GarminDb, File, Attributes, MonitoringDb, MonitoringClimb
 
 
 root_logger = logging.getLogger()
@@ -121,6 +124,20 @@ class TestGarminDbObjects(unittest.TestCase):
             Attributes.set(self.garmin_db, 'measurement_system', value)
             result = Attributes.measurements_type(self.garmin_db)
             self.assertEqual(result, value)
+
+    def test_monitoring_climb_floors_units(self):
+        day = datetime.datetime(2026, 6, 1)
+        ascent = fitfile.Distance.from_meters(30.0)
+        for system in (fitfile.MeasurementSystem.metric, fitfile.MeasurementSystem.statute):
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                mon_db = MonitoringDb(idbutils.DbParams(db_type='sqlite', db_path=tmp_dir))
+                cum_ascent = fitfile.Distance.feet_or_meters(ascent, system)
+                with mon_db.managed_session() as session:
+                    MonitoringClimb.s_insert_or_update(
+                        session, {'timestamp': day + datetime.timedelta(hours=12), 'cum_ascent': cum_ascent}
+                    )
+                    stats = MonitoringClimb.get_daily_stats(session, day, system)
+                self.assertEqual(stats['floors'], 10, f'Expected 10 floors for {system} (cum_ascent={cum_ascent})')
 
 
 if __name__ == '__main__':
