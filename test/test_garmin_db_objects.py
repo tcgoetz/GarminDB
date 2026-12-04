@@ -138,7 +138,7 @@ class TestGarminDbObjects(unittest.TestCase):
                         session, {'timestamp': day + datetime.timedelta(hours=12), 'cum_ascent': cum_ascent}
                     )
                     stats = MonitoringClimb.get_daily_stats(session, day, system)
-                self.assertEqual(stats['floors'], 10, f'Expected 10 floors for {system} (cum_ascent={cum_ascent})'
+                self.assertEqual(stats['floors'], 10, f'Expected 10 floors for {system} (cum_ascent={cum_ascent})')
     
     def test_daily_summary_weekly_intensity_time(self):
         week_start = datetime.datetime(2025, 3, 5)
