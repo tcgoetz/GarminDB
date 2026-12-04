@@ -168,9 +168,9 @@ class MonitoringClimb(MonitoringDb.Base, idbutils.DbObject):
         cum_ascent = func(session, cls.cum_ascent, start_ts, end_ts)
         if cum_ascent:
             if measurement_system is fitfile.MeasurementSystem.metric:
-                floors = round(cum_ascent / cls.feet_to_floors)
-            else:
                 floors = round(cum_ascent / cls.meters_to_floors)
+            else:
+                floors = round(cum_ascent / cls.feet_to_floors)
         else:
             floors = 0
         return {'floors' : floors}
