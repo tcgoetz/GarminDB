@@ -292,7 +292,7 @@ class GarminDbMain():
         """Backup GarminDb database files."""
         dbs = glob.glob(self.gc_config.get_db_dir() + os.sep + '*.db')
         backupfile = self.gc_config.get_backup_dir()  + os.sep + str(int(datetime.datetime.now().timestamp())) + '_dbs.zip'
-        logger.info("Backiping up dbs %s to %s", dbs, backupfile)
+        logger.info("Backing up dbs %s to %s", dbs, backupfile)
         with zipfile.ZipFile(backupfile, 'w') as backupzip:
             for db in dbs:
                 backupzip.write(db)
