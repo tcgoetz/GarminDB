@@ -61,4 +61,4 @@ class FitData():
                     root_logger.debug("skipping non-matching %s", fit_file)
             except Exception as e:
                 logger.error("Failed to parse %s: %s", file_name, e)
-                root_logger.error("Failed to parse %s: %s - %s", file_name, e, traceback.format_exc())
+                root_logger.error("Failed to parse %s: %r - %s", file_name, e, traceback.format_exc())

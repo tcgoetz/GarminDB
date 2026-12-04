@@ -64,7 +64,7 @@ class MonitoringFitFileProcessor(FitFileProcessor):
                     self.__unpack_tuple(entry, 'cycles_to_calories', message_fields.cycles_to_calories, index)
                     MonitoringInfo.s_insert_or_update(self.garmin_mon_db_session, entry)
                 else:
-                    logger.debug("skipping unknown activity type %s in %s", activity_type, fit_file.filename)
+                    logger.debug("skipping unknown monitoring info activity type %r from message %r in %s", activity_type, message_fields, fit_file.filename)
 
     def _write_monitoring_entry(self, fit_file, message_fields):
         # Only include not None values so that we match and update only if a table's columns if it has values.
