@@ -74,7 +74,7 @@ class MonitoringFitFileProcessor(FitFileProcessor):
         if timestamp.time() == datetime.time.min:
             timestamp = timestamp - datetime.timedelta(seconds=1)
         entry['timestamp'] = timestamp
-        logger.debug("monitoring entry: %r", entry)
+        logger.debug("monitoring entry: %r - %r", timestamp, message_fields)
         try:
             intersection = MonitoringHeartRate.intersection(entry)
             if len(intersection) > 1 and intersection['heart_rate'] > 0:
