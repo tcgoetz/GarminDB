@@ -19,10 +19,6 @@ logger = logging.getLogger(__file__)
 logger.addHandler(logging.StreamHandler(stream=sys.stdout))
 root_logger = logging.getLogger()
 
-# Both decoders call a field 'last_night_average', but give it different meanings.
-# Check the decoder's field names once because a FIT record may omit either value.
-_LEGACY_HRV_NAMES = any(field.name == 'last_night' for field in hrv_status_summary_message.values())
-
 
 class GarminHrvFitData(FitData):
     """Class for importing heart rate variance FIT files into a database."""
@@ -76,25 +72,15 @@ class HrvFitFileProcessor(FitFileProcessor):
 
     def _write_hrv_status_summary_entry(self, fit_file, message_fields):
         self.overall_sleep_score = message_fields.get('overall_sleep_score')
-        if _LEGACY_HRV_NAMES:
-            overnight_average = message_fields.get('last_night')
-            five_min_high = message_fields.get('last_night_average')
-            balanced_lower = message_fields.get('baseline_high')
-            balanced_upper = message_fields.get('baseline_balanced_low')
-        else:
-            overnight_average = message_fields.get('last_night_average')
-            five_min_high = message_fields.get('last_night_5_min_high')
-            balanced_lower = message_fields.get('baseline_balanced_lower')
-            balanced_upper = message_fields.get('baseline_balanced_upper')
         hrv_status_summary = {
             'day'                       : message_fields['timestamp'],
             'weekly_average'            : message_fields.get('weekly_average'),
-            'last_night'                : five_min_high,
-            'last_night_average'        : overnight_average,
-            'baseline_high'             : balanced_upper,
-            'baseline_low'              : balanced_lower,
-            'baseline_balanced_high'    : balanced_upper,
-            'baseline_balanced_low'     : balanced_lower,
+            'last_night'                : message_fields.get('last_night_5_min_high'),
+            'last_night_average'        : message_fields.get('last_night_average'),
+            'baseline_high'             : message_fields.get('baseline_balanced_upper'),
+            'baseline_low'              : message_fields.get('baseline_balanced_lower'),
+            'baseline_balanced_high'    : message_fields.get('baseline_balanced_upper'),
+            'baseline_balanced_low'     : message_fields.get('baseline_balanced_lower'),
             'hrv_status'                : message_fields.get('hrv_status'),
             'reading_count'             : message_fields.get('reading_count'),
         }
