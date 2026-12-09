@@ -3,8 +3,8 @@ python-dateutil==2.9.0.post0
 cached-property==2.0.1
 tqdm==4.67.1
 garminconnect==0.3.11
-fitfile>=2.0.0
+fitfile>=2.0.1
 tcxfile>=1.0.4
-idbutils>=1.3.0
+idbutils>=1.3.1
 # security fixes
 tornado>=6.5.4

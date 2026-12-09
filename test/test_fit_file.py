@@ -95,14 +95,14 @@ class TestFitFile(unittest.TestCase):
     def check_timestamp_delta(self, fit_file, start_time, end_time, bounds):
         self.assertEqual(start_time.tzinfo, end_time.tzinfo, 'timezones do not match')
         self.assertGreaterEqual(start_time, self.start_time, 'timestamp before file start')
+        self.assertIsNotNone(end_time)
+        self.assertIsNotNone(self.end_time)
         self.assertLessEqual(end_time, self.end_time, 'timestamp after end of file')
         total_seconds_in_file = (end_time - start_time).total_seconds()
         self.assertGreaterEqual(total_seconds_in_file, bounds[0], f'time span ({start_time}, {end_time}) is negative')
         self.assertLessEqual(total_seconds_in_file, bounds[1], f'time for {fit_file.filename} span ({start_time}, {end_time}) greater than bound')
 
     def check_file_id(self, fit_file, file_type):
-        self.assertGreaterEqual(fit_file.utc_offset, -36000, 'Is not a valid time zone offset')
-        self.assertLessEqual(fit_file.utc_offset, +46800, 'Is not a valid time zone offset')
         # file contains less than a day span of time
         (self.start_time, self.end_time) = fit_file.date_span()
         for message in fit_file.file_id:

@@ -45,7 +45,7 @@ class Analyze():
 
     def __populate_hr_intensity(self, day_date, garmin_mon_session, garmin_sum_session, overwrite=False):
         if IntensityHR.s_row_count_for_day(garmin_sum_session, day_date) == 0 or overwrite:
-            monitoring_rows = Monitoring._get_for_day(garmin_mon_session, day_date, not_none_col=Monitoring.intensity)
+            monitoring_rows = Monitoring.s_get_for_day(garmin_mon_session, day_date, not_none_col=Monitoring.intensity)
             previous_ts = None
             for monitoring in monitoring_rows:
                 # Heart rate value is for one minute, reported at the end of the minute. Only take HR values where the
