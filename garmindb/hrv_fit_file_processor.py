@@ -8,6 +8,7 @@ import logging
 import sys
 
 import fitfile
+from fitfile.definition_message_data import DefinitionMessageData
 
 from .garmindb import HrvDb, HrvValue, HrvStatusSummary
 from .fit_file_processor import FitFileProcessor
@@ -71,15 +72,19 @@ class HrvFitFileProcessor(FitFileProcessor):
 
     def _write_hrv_status_summary_entry(self, fit_file, message_fields):
         self.overall_sleep_score = message_fields.get('overall_sleep_score')
+        # Field names changed after fitfile 2.0.0. The FIT profile numbers are stable.
+        profile = DefinitionMessageData.get_message_definition(fitfile.MessageType.hrv_status_summary)
+        balanced_lower = message_fields.get(profile[4].name)
+        balanced_upper = message_fields.get(profile[5].name)
         hrv_status_summary = {
             'day'                       : message_fields['timestamp'],
             'weekly_average'            : message_fields.get('weekly_average'),
-            'last_night'                : message_fields.get('last_night'),
-            'last_night_average'        : message_fields.get('last_night_average'),
-            'baseline_high'             : message_fields.get('baseline_high'),
-            'baseline_low'              : message_fields.get('baseline_low'),
-            'baseline_balanced_high'    : message_fields.get('baseline_balanced_high'),
-            'baseline_balanced_low'     : message_fields.get('baseline_balanced_low'),
+            'last_night'                : message_fields.get(profile[2].name),
+            'last_night_average'        : message_fields.get(profile[1].name),
+            'baseline_high'             : balanced_upper,
+            'baseline_low'              : balanced_lower,
+            'baseline_balanced_high'    : balanced_upper,
+            'baseline_balanced_low'     : balanced_lower,
             'hrv_status'                : message_fields.get('hrv_status'),
             'reading_count'             : message_fields.get('reading_count'),
         }

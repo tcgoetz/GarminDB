@@ -6,9 +6,14 @@ __license__ = "GPL"
 
 import unittest
 import logging
+import tempfile
+from pathlib import Path
 
 import fitfile
-from idbutils import FileProcessor
+from idbutils import DbParams, FileProcessor
+
+from garmindb.garmindb import HrvStatusSummary
+from garmindb.hrv_fit_file_processor import HrvFitFileProcessor
 
 from test_fit_file import TestFitFile
 
@@ -30,6 +35,21 @@ class TestHrvFitFile(TestFitFile):
         logger.info('%s (%s) hrv status file message types: %s', filename, fit_file.time_created_local, fit_file.message_types)
         self.check_message_types(fit_file, dump_message=True)
         self.check_file_id(fit_file, fitfile.FileType.hrv_status)
+
+    def test_import_hrv_status_fields(self):
+        path = Path(__file__).parent / 'test_files/fit/hrv/anonymized_HRV_STATUS.fit'
+        fit_file = fitfile.File(str(path), self.measurement_system)
+        with tempfile.TemporaryDirectory() as directory:
+            processor = HrvFitFileProcessor(DbParams(db_type='sqlite', db_path=directory))
+            processor.write_file(fit_file)
+            timestamp = fit_file[fitfile.MessageType.hrv_status_summary][0].fields.timestamp
+            row = HrvStatusSummary.get(processor.hrv_db, timestamp)
+            self.assertEqual(row.last_night_average, 53)
+            self.assertEqual(row.last_night, 87)
+            self.assertEqual(row.baseline_low, 49)
+            self.assertEqual(row.baseline_high, 62)
+            self.assertEqual(row.baseline_balanced_low, 49)
+            self.assertEqual(row.baseline_balanced_high, 62)
 
     def test_parse_hrv_status(self):
         # root_logger.setLevel(logging.DEBUG)
