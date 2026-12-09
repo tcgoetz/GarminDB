@@ -8,7 +8,6 @@ import logging
 import sys
 
 import fitfile
-from fitfile.messages import hrv_status_summary_message
 
 from .garmindb import HrvDb, HrvValue, HrvStatusSummary
 from .fit_file_processor import FitFileProcessor
