@@ -85,8 +85,12 @@ class FitFileProcessor():
                          fit_file.filename, fit_file.time_created_local, fit_file.type, len(fit_file.messages), message_types)
         #
         # Some ordering is important: 1. create new file entries 2. create new device entries
+        # 3. create activity entries from session messages before messages that reference them
+        # (e.g. activity_metrics, best_effort). SQLite does not enforce the foreign keys by default,
+        # but PostgreSQL rejects the child rows and the whole file is rolled back.
         #
-        priority_message_types = [fitfile.MessageType.file_id, fitfile.MessageType.device_info, fitfile.MessageType.activity, fitfile.MessageType.event]
+        priority_message_types = [fitfile.MessageType.file_id, fitfile.MessageType.device_info, fitfile.MessageType.activity, fitfile.MessageType.event,
+                                  fitfile.MessageType.session]
         for message_type in priority_message_types:
             self.__write_message_type(fit_file, message_type)
         for message_type in message_types:
