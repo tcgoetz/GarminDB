@@ -156,13 +156,14 @@ class Analyze():
         if len(months):
             for month in progress(months, f'Analyzing monitoring months for {year}', unit='months', simple_output=self.simple_output):
                 start_day_dt = datetime.datetime(year=year, month=month, day=1)
-                end_day_dt = datetime.datetime(year=year, month=month, day=calendar.monthrange(year, month)[1])
+                end_day_dt = start_day_dt + datetime.timedelta(calendar.monthrange(year, month)[1])
                 self.__calculate_monitoring_month_stats(start_day_dt, end_day_dt, garmin_session, garmin_mon_session, sleep_session, hrv_session, garmin_sum_session, sum_session)
         months = Activities.s_get_months(garmin_act_session, year)
         if len(months):
             for month in progress(months, f'Analyzing activity months for {year}', unit='months', simple_output=self.simple_output):
-                stats = Activities.get_monthly_stats(garmin_act_session, datetime.datetime(year=year, month=month, day=1),
-                                                     datetime.datetime(year=year, month=month, day=calendar.monthrange(year, month)[1]))
+                start_day_dt = datetime.datetime(year=year, month=month, day=1)
+                end_day_dt = start_day_dt + datetime.timedelta(calendar.monthrange(year, month)[1])
+                stats = Activities.get_monthly_stats(garmin_act_session, start_day_dt, end_day_dt)
                 MonthsSummary.s_insert_or_update(garmin_sum_session, stats)
                 summarydb.MonthsSummary.s_insert_or_update(sum_session, stats)
 
