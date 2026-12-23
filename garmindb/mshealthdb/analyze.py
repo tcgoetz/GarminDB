@@ -82,7 +82,7 @@ class Analyze():
             months = MshDaysSummary.get_months(self.mshealthdb, year)
             for month in months:
                 start_day_ts = datetime.datetime(year=year, month=month, day=1)
-                end_day_ts = datetime.datetime(year=year, month=month, day=calendar.monthrange(year, month)[1])
+                end_day_ts = start_day_ts + datetime.timedelta(calendar.monthrange(year, month)[1])
                 stats = MshDaysSummary.get_monthly_stats(self.mshealthdb, start_day_ts, end_day_ts)
                 stats.update(MSVaultWeight.get_monthly_stats(self.mshealthdb, start_day_ts, end_day_ts))
                 MonthsSummary.insert_or_update(self.sumdb, stats, ignore_none=True)
