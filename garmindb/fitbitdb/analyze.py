@@ -77,7 +77,7 @@ class Analyze():
             months = DaysSummary.get_months(self.fitbitdb, year)
             for month in months:
                 start_day_ts = datetime.datetime(year=year, month=month, day=1)
-                end_day_ts = datetime.datetime(year=year, month=month, day=calendar.monthrange(year, month)[1])
+                end_day_ts = start_day_ts + datetime.timedelta(calendar.monthrange(year, month)[1])
                 stats = FitDaysSummary.get_monthly_stats(self.fitbitdb, start_day_ts, end_day_ts)
                 MonthsSummary.insert_or_update(self.sumdb, stats, ignore_none=True)
             stats = FitDaysSummary.get_yearly_stats(self.fitbitdb, year)

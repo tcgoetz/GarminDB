@@ -74,12 +74,12 @@ class HrvFitFileProcessor(FitFileProcessor):
         hrv_status_summary = {
             'day'                       : message_fields['timestamp'],
             'weekly_average'            : message_fields.get('weekly_average'),
-            'last_night'                : message_fields.get('last_night'),
+            'last_night'                : message_fields.get('last_night_5_min_high'),
             'last_night_average'        : message_fields.get('last_night_average'),
-            'baseline_high'             : message_fields.get('baseline_high'),
-            'baseline_low'              : message_fields.get('baseline_low'),
-            'baseline_balanced_high'    : message_fields.get('baseline_balanced_high'),
-            'baseline_balanced_low'     : message_fields.get('baseline_balanced_low'),
+            'baseline_high'             : message_fields.get('baseline_balanced_upper'),
+            'baseline_low'              : message_fields.get('baseline_balanced_lower'),
+            'baseline_balanced_high'    : message_fields.get('baseline_balanced_upper'),
+            'baseline_balanced_low'     : message_fields.get('baseline_balanced_lower'),
             'hrv_status'                : message_fields.get('hrv_status'),
             'reading_count'             : message_fields.get('reading_count'),
         }

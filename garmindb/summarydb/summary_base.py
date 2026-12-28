@@ -142,7 +142,7 @@ class SummaryBase(DbObject):
             cls.time_col.label('first_day'),
             cls.round_col('rhr_avg', 'rhr'),
             cls.round_col('inactive_hr_avg', 'inactive_hr'),
-            cls.round_col('rhv_avg', 'rhv'),
+            cls.round_col('hrv_avg', 'hrv'),
             cls.round_col('weight_avg', 'weight'),
             cls.intensity_time.label('intensity_time'),
             cls.moderate_activity_time.label('moderate_activity_time'),

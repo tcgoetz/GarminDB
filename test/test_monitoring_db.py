@@ -18,7 +18,7 @@ from test_db_base import TestDBBase
 
 
 root_logger = logging.getLogger()
-handler = logging.FileHandler('monitoring_db.log', 'w')
+handler = logging.FileHandler('test_monitoring_db.log', 'w')
 root_logger.addHandler(handler)
 root_logger.setLevel(logging.DEBUG)
 
@@ -98,21 +98,22 @@ class TestMonitoringDB(TestDBBase, unittest.TestCase):
 
     def check_day_steps(self, data):
         last_steps = {}
-        last_steps_timestamp = None
         for monitoring in data:
             if monitoring.steps is not None:
                 steps = monitoring.steps
                 activity_type = monitoring.activity_type
                 if activity_type in last_steps:
-                    activity_last_steps = last_steps[activity_type]
+                    activity_last_steps_ts, activity_last_steps = last_steps[activity_type]
+                    # time should increase entry to entry
+                    self.assertGreater(monitoring.timestamp, activity_last_steps_ts)
+                    # per activity steps should increase with time
                     self.assertGreaterEqual(steps, activity_last_steps,
-                                            f'{repr(monitoring)} - steps at {monitoring.timestamp} not greater than last steps at {last_steps_timestamp}')
-                last_steps[activity_type] = steps
-                last_steps_timestamp = monitoring.timestamp
+                                            f'{repr(monitoring)} - steps at {monitoring.timestamp} not greater than last steps at {activity_last_steps_ts}')
+                last_steps[activity_type] = (monitoring.timestamp, steps)
 
     def test_db_data_integrity(self):
         target_day = (datetime.datetime.now() - datetime.timedelta(days=2)).date()
-        day_data = Monitoring.get_for_day(self.garmin_mon_db, Monitoring, target_day)
+        day_data = Monitoring.get_for_day(self.garmin_mon_db, target_day, Monitoring)
         self.check_day_steps(day_data)
 
 

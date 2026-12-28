@@ -150,20 +150,23 @@ class SleepFitFileProcessor(FitFileProcessor):
             self.last_sleep_level = sleep_level
 
     def _write_sleep_assessment_entry(self, fit_file, message_fields):
-        self.overall_sleep_score = message_fields.get('overall_sleep_score')
-        sleep_assessment = {
-            'day'                       : fit_file.end_time.date(),
-            'combined_awake_score'      : message_fields.get('combined_awake_score'),
-            'awake_time_score'          : message_fields.get('awake_time_score'),
-            'awakenings_count_score'    : message_fields.get('awakenings_count_score'),
-            'sleep_duration_score'      : message_fields.get('sleep_duration_score'),
-            'light_sleep_score'         : message_fields.get('light_sleep_score'),
-            'overall_sleep_score'       : message_fields.get('overall_sleep_score'),
-            'sleep_quality_score'       : message_fields.get('sleep_quality_score'),
-            'sleep_recovery_score'      : message_fields.get('sleep_recovery_score'),
-            'rem_sleep_score'           : message_fields.get('rem_sleep_score'),
-            'sleep_restlessness_score'  : message_fields.get('sleep_restlessness_score'),
-            'awakenings_count'          : message_fields.get('awakenings_count'),
-        }
-        logger.debug("sleep level assessment: %r -> %r", message_fields, sleep_assessment)
-        SleepAssessments.s_insert_or_update(self.sleep_db_session, sleep_assessment)
+        if fit_file.end_time:
+            self.overall_sleep_score = message_fields.get('overall_sleep_score')
+            sleep_assessment = {
+                'day'                       : fit_file.end_time.date(),
+                'combined_awake_score'      : message_fields.get('combined_awake_score'),
+                'awake_time_score'          : message_fields.get('awake_time_score'),
+                'awakenings_count_score'    : message_fields.get('awakenings_count_score'),
+                'sleep_duration_score'      : message_fields.get('sleep_duration_score'),
+                'light_sleep_score'         : message_fields.get('light_sleep_score'),
+                'overall_sleep_score'       : message_fields.get('overall_sleep_score'),
+                'sleep_quality_score'       : message_fields.get('sleep_quality_score'),
+                'sleep_recovery_score'      : message_fields.get('sleep_recovery_score'),
+                'rem_sleep_score'           : message_fields.get('rem_sleep_score'),
+                'sleep_restlessness_score'  : message_fields.get('sleep_restlessness_score'),
+                'awakenings_count'          : message_fields.get('awakenings_count'),
+            }
+            logger.debug("sleep level assessment: %r -> %r", message_fields, sleep_assessment)
+            SleepAssessments.s_insert_or_update(self.sleep_db_session, sleep_assessment)
+        else:
+            logger.info("fit_file %s skipping sleep_assessment - no end_time %s", fit_file.filename, fit_file)

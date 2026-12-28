@@ -4,14 +4,18 @@ __author__ = "Tom Goetz"
 __copyright__ = "Copyright Tom Goetz"
 __license__ = "GPL"
 
+import datetime
+import tempfile
 import unittest
 import logging
+import datetime
 # from sqlalchemy.exc import LookupError
 
 import fitfile
+import idbutils
 
 from garmindb import GarminConnectConfigManager
-from garmindb.garmindb import GarminDb, File, Attributes
+from garmindb.garmindb import GarminDb, File, Attributes, DailySummary, MonitoringDb, MonitoringClimb
 
 
 root_logger = logging.getLogger()
@@ -121,6 +125,41 @@ class TestGarminDbObjects(unittest.TestCase):
             Attributes.set(self.garmin_db, 'measurement_system', value)
             result = Attributes.measurements_type(self.garmin_db)
             self.assertEqual(result, value)
+
+    def test_monitoring_climb_floors_units(self):
+        day = datetime.datetime(2026, 6, 1)
+        ascent = fitfile.Distance.from_meters(30.0)
+        for system in (fitfile.MeasurementSystem.metric, fitfile.MeasurementSystem.statute):
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                mon_db = MonitoringDb(idbutils.DbParams(db_type='sqlite', db_path=tmp_dir))
+                cum_ascent = fitfile.Distance.feet_or_meters(ascent, system)
+                with mon_db.managed_session() as session:
+                    MonitoringClimb.s_insert_or_update(
+                        session, {'timestamp': day + datetime.timedelta(hours=12), 'cum_ascent': cum_ascent}
+                    )
+                    stats = MonitoringClimb.get_daily_stats(session, day, system)
+                self.assertEqual(stats['floors'], 10, f'Expected 10 floors for {system} (cum_ascent={cum_ascent})')
+    
+    def test_daily_summary_weekly_intensity_time(self):
+        week_start = datetime.datetime(2025, 3, 5)
+        # (moderate minutes, vigorous minutes) for each day of the week, with some days without any activity
+        days = [(30, 10), (0, 0), (60, 0), (0, 15), (45, 0), (0, 0), (20, 0)]
+        for index, (moderate_mins, vigorous_mins) in enumerate(days):
+            DailySummary.insert_or_update(self.garmin_db, {
+                'day'                       : week_start + datetime.timedelta(days=index),
+                'moderate_activity_time'    : datetime.time(moderate_mins // 60, moderate_mins % 60),
+                'vigorous_activity_time'    : datetime.time(vigorous_mins // 60, vigorous_mins % 60),
+                'intensity_time_goal'       : datetime.time(2, 30),
+            })
+        with self.garmin_db.managed_session() as session:
+            stats = DailySummary.get_weekly_stats(session, week_start)
+        # the weekly times are the totals for the week, as Garmin Connect reports them
+        self.assertEqual(stats['moderate_activity_time'], datetime.time(2, 35))
+        self.assertEqual(stats['vigorous_activity_time'], datetime.time(0, 25))
+        # vigorous minutes count double towards intensity minutes
+        self.assertEqual(stats['intensity_time'], datetime.time(3, 25))
+        # the goal is a weekly goal stored on every day, so it is not summed
+        self.assertEqual(stats['intensity_time_goal'], datetime.time(2, 30))
 
 
 if __name__ == '__main__':

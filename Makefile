@@ -66,7 +66,7 @@ clean_venv:
 	rm -rf $(VENV)
 
 version_check:
-	$(PYTHON_PATH) -c 'import sys; import garmindb.version; garmindb.version.python_dev_version_check(sys.argv[0])'
+	$(PYTHON_PATH) -c 'import sys, runpy; required = runpy.run_path("garmindb/version_info.py")["dev_python_required"]; sys.version_info >= required or sys.exit("GarminDB development requires Python %s or newer" % ".".join(map(str, required)))'
 
 update: submodules_update
 	git pull

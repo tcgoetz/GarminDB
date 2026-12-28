@@ -45,7 +45,7 @@ class Analyze():
 
     def __populate_hr_intensity(self, day_date, garmin_mon_session, garmin_sum_session, overwrite=False):
         if IntensityHR.s_row_count_for_day(garmin_sum_session, day_date) == 0 or overwrite:
-            monitoring_rows = Monitoring._get_for_day(garmin_mon_session, day_date, not_none_col=Monitoring.intensity)
+            monitoring_rows = Monitoring.s_get_for_day(garmin_mon_session, day_date, not_none_col=Monitoring.intensity)
             previous_ts = None
             for monitoring in monitoring_rows:
                 # Heart rate value is for one minute, reported at the end of the minute. Only take HR values where the
@@ -156,13 +156,14 @@ class Analyze():
         if len(months):
             for month in progress(months, f'Analyzing monitoring months for {year}', unit='months', simple_output=self.simple_output):
                 start_day_dt = datetime.datetime(year=year, month=month, day=1)
-                end_day_dt = datetime.datetime(year=year, month=month, day=calendar.monthrange(year, month)[1])
+                end_day_dt = start_day_dt + datetime.timedelta(calendar.monthrange(year, month)[1])
                 self.__calculate_monitoring_month_stats(start_day_dt, end_day_dt, garmin_session, garmin_mon_session, sleep_session, hrv_session, garmin_sum_session, sum_session)
         months = Activities.s_get_months(garmin_act_session, year)
         if len(months):
             for month in progress(months, f'Analyzing activity months for {year}', unit='months', simple_output=self.simple_output):
-                stats = Activities.get_monthly_stats(garmin_act_session, datetime.datetime(year=year, month=month, day=1),
-                                                     datetime.datetime(year=year, month=month, day=calendar.monthrange(year, month)[1]))
+                start_day_dt = datetime.datetime(year=year, month=month, day=1)
+                end_day_dt = start_day_dt + datetime.timedelta(calendar.monthrange(year, month)[1])
+                stats = Activities.get_monthly_stats(garmin_act_session, start_day_dt, end_day_dt)
                 MonthsSummary.s_insert_or_update(garmin_sum_session, stats)
                 summarydb.MonthsSummary.s_insert_or_update(sum_session, stats)
 
