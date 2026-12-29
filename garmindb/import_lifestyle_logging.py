@@ -55,15 +55,15 @@ class GarminConnectLifestyleLogging(JsonFileProcessor):
                     if details:
                         for detail in details:
                             entry.update({
-                                'subtype_name': detail['subTypeName'],
+                                'subtype_name': detail.get('subTypeName', ""),
                                 'amount': detail['amount']
                             })
                             LifestyleLogging.insert_or_update(self.garmin_db, entry, ignore_none=True)
                     else:
                         entry.update({
                             'subtype_name': "",
-                            'amount': 1
+                            'amount': 1 if logged == 'YES' else 0
                         })
                         LifestyleLogging.insert_or_update(self.garmin_db, entry, ignore_none=True)
-                    return len(report_list)
+            return len(report_list)
         return 0
