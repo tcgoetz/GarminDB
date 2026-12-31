@@ -61,6 +61,10 @@ class Analyze():
                         IntensityHR.s_insert_or_update(garmin_sum_session, entry, ignore_none=True)
                 previous_ts = monitoring.timestamp
 
+    def __intensity_time_missing(self, stats):
+        # A time total without any rows is 0:00 and not None. With a daily summary, 0:00 is a real value.
+        return stats.get('intensity_time') in (None, datetime.time.min) and stats.get('steps') is None
+
     def __calculate_day_stats(self, day_date, garmin_session, garmin_mon_session, sleep_session, hrv_session, garmin_act_session, garmin_sum_session, sum_session):
         stats = DailySummary.get_daily_stats(garmin_session, day_date)
         # prefer getting stats from the daily summary.
@@ -68,7 +72,7 @@ class Analyze():
             stats.update(RestingHeartRate.get_daily_stats(garmin_session, day_date))
         if stats.get('stress_avg') is None:
             stats.update(Stress.get_daily_stats(garmin_session, day_date))
-        if stats.get('intensity_time') is None:
+        if self.__intensity_time_missing(stats):
             stats.update(MonitoringIntensity.get_daily_stats(garmin_mon_session, day_date))
         if stats.get('floors') is None:
             stats.update(MonitoringClimb.get_daily_stats(garmin_mon_session, day_date, self.measurement_system))
@@ -107,7 +111,7 @@ class Analyze():
             stats.update(RestingHeartRate.get_weekly_stats(garmin_session, day_dt))
         if stats.get('stress_avg') is None:
             stats.update(Stress.get_weekly_stats(garmin_session, day_dt))
-        if stats.get('intensity_time') is None:
+        if self.__intensity_time_missing(stats):
             stats.update(MonitoringIntensity.get_weekly_stats(garmin_mon_session, day_dt))
         if stats.get('floors') is None:
             stats.update(MonitoringClimb.get_weekly_stats(garmin_mon_session, day_dt, self.measurement_system))
@@ -132,15 +136,15 @@ class Analyze():
     def __calculate_monitoring_month_stats(self, start_day_date, end_day_date, garmin_session, garmin_mon_session, sleep_session, hrv_session, garmin_sum_session, sum_session):
         stats = DailySummary.get_monthly_stats(garmin_session, start_day_date, end_day_date)
         # prefer getting stats from the daily summary.
-        if 'rhr_avg' in stats:
+        if stats.get('rhr_avg') is None:
             stats.update(RestingHeartRate.get_monthly_stats(garmin_session, start_day_date, end_day_date))
-        if 'stress_avg' in stats:
+        if stats.get('stress_avg') is None:
             stats.update(Stress.get_monthly_stats(garmin_session, start_day_date, end_day_date))
-        if 'intensity_time' in stats:
+        if self.__intensity_time_missing(stats):
             stats.update(MonitoringIntensity.get_monthly_stats(garmin_mon_session, start_day_date, end_day_date))
-        if 'floors' in stats:
+        if stats.get('floors') is None:
             stats.update(MonitoringClimb.get_monthly_stats(garmin_mon_session, start_day_date, end_day_date, self.measurement_system))
-        if 'steps' in stats:
+        if stats.get('steps') is None:
             stats.update(Monitoring.get_monthly_stats(garmin_mon_session, start_day_date, end_day_date))
         stats.update(MonitoringHeartRate.get_monthly_stats(garmin_mon_session, start_day_date, end_day_date))
         stats.update(IntensityHR.get_monthly_stats(garmin_sum_session, start_day_date, end_day_date))
@@ -170,15 +174,15 @@ class Analyze():
     def __calculate_year_stats(self, year, garmin_session, garmin_mon_session, sleep_session, hrv_session, garmin_act_session, garmin_sum_session, sum_session):
         stats = DailySummary.get_yearly_stats(garmin_session, year)
         # prefer getting stats from the daily summary.
-        if 'rhr_avg' in stats:
+        if stats.get('rhr_avg') is None:
             stats.update(RestingHeartRate.get_yearly_stats(garmin_session, year))
-        if 'stress_avg' in stats:
+        if stats.get('stress_avg') is None:
             stats.update(Stress.get_yearly_stats(garmin_session, year))
-        if 'intensity_time' in stats:
+        if self.__intensity_time_missing(stats):
             stats.update(MonitoringIntensity.get_yearly_stats(garmin_mon_session, year))
-        if 'floors' in stats:
+        if stats.get('floors') is None:
             stats.update(MonitoringClimb.get_yearly_stats(garmin_mon_session, year, self.measurement_system))
-        if 'steps' in stats:
+        if stats.get('steps') is None:
             stats.update(Monitoring.get_yearly_stats(garmin_mon_session, year))
         stats.update(MonitoringHeartRate.get_yearly_stats(garmin_mon_session, year))
         stats.update(IntensityHR.get_yearly_stats(garmin_sum_session, year))
