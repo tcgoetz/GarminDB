@@ -373,7 +373,7 @@ class DailySummary(GarminDb.Base, idbutils.DbObject):
             'rhr_avg'                   : cls.s_get_col_avg(session, cls.rhr, start_ts, end_ts, precision=1),
             'rhr_min'                   : cls.s_get_col_min(session, cls.rhr, start_ts, end_ts, precision=1),
             'rhr_max'                   : cls.s_get_col_max(session, cls.rhr, start_ts, end_ts, precision=1),
-            'stress_avg'                : cls.s_get_col_avg(session, cls.stress_avg, start_ts, end_ts, precision=1),
+            'stress_avg'                : cls.s_get_col_avg(session, cls.stress_avg, start_ts, end_ts, ignore_le_zero=True, precision=1),
             'steps'                     : cls.s_get_col_sum(session, cls.steps, start_ts, end_ts),
             'steps_goal'                : cls.s_get_col_sum(session, cls.step_goal, start_ts, end_ts),
             'floors'                    : cls.s_get_col_sum(session, cls.floors_up, start_ts, end_ts, precision=0),
